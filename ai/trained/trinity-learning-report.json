@@ -1,0 +1,167 @@
+{
+  "fecha": "2026-12-20T09:45:49.797Z",
+  "descripcion": "Trinity (Caine+Abel+Adán como una entidad) con y sin aprendizaje en línea, misma semilla y misma escena sintética cambiante.",
+  "parametros": {
+    "ciclos": 120,
+    "ancho": 96,
+    "alto": 54,
+    "semilla": 20261220,
+    "escena": "fondo suave, tercio izquierdo calmo, franja de detalle y disco brillante móvil de alto ruido; el ruido de la preview baja con las muestras asignadas en el ciclo anterior",
+    "error": "MSE entre preview con denoise de Adán y luminancia limpia de referencia"
+  },
+  "conAprendizaje": {
+    "errorMedioFinal30": 0.0019366975823870642,
+    "errorMedioTotal": 0.001859148352567371,
+    "errorTemporalMedioFinal30": 0.0048380483773598024,
+    "movimientoEstimadoMedioFinal30": 0.028383709029018735,
+    "presupuestoMedioSppFinal30": 6.906114969135802,
+    "presupuestoMedioSppTotal": 6.75488522376543,
+    "estabilidadVarianzaSppFinal30": 0.0003077592090493717,
+    "budgetScaleFinal": 2,
+    "adanBiasOffsetFinal": 0.060000000000000005,
+    "tileBiasRango": [
+      -0.12989645767456542,
+      0.12473031355616342
+    ],
+    "refuerzosTotales": 0,
+    "mensajesTotales": 480,
+    "mensajesPorCiclo": 3
+  },
+  "sinAprendizaje": {
+    "errorMedioFinal30": 0.0033981350137705746,
+    "errorMedioTotal": 0.0031400427412185956,
+    "errorTemporalMedioFinal30": 0.007573776887558962,
+    "movimientoEstimadoMedioFinal30": 0.06017653580662598,
+    "presupuestoMedioSppFinal30": 4.386541923868313,
+    "presupuestoMedioSppTotal": 4.389099472736626,
+    "estabilidadVarianzaSppFinal30": 0.002384359687306836,
+    "budgetScaleFinal": 1,
+    "adanBiasOffsetFinal": 0,
+    "tileBiasRango": [
+      0,
+      0
+    ],
+    "refuerzosTotales": 0,
+    "mensajesTotales": 360,
+    "mensajesPorCiclo": 3
+  },
+  "gobernador": {
+    "parametros": {
+      "frames": 360,
+      "ancho": 64,
+      "alto": 36,
+      "semilla": 20261220,
+      "targetFps": 60,
+      "presupuestoMs": 16.666666666666668,
+      "carga": "base ms a calidad plena por fase: 11 calma (1-60), rampa 11->27 (61-120), 27 pesada (121-180), bajada 27->12 (181-240), pico 30 (241-270), asentamiento 17 (301-360)",
+      "modeloFrameMs": "3 + carga * resolucion^1.8 * (0.62+0.38*follaje) * (0.78+0.22*sppPlan/5) * (1-0.16*lodBias) + ruido gaussiano 0.5 ms",
+      "brazos": "sin gobernador (calidad plena fija) vs gobernador reactivo sin aprendizaje vs gobernador con aprendizaje (modelo de coste y error temporal), misma semilla"
+    },
+    "sinGobernador": {
+      "frameMsMedio": 22.437649035216875,
+      "pctFramesSobrePresupuesto": 78.05555555555556,
+      "frameMsMedioFinal60": 19.552705644677182,
+      "pctSobrePresupuestoFinal60": 100,
+      "estabilidadVarianzaEscalaFinal60": 0,
+      "estabilidadVarianzaEscalaTotal": 0,
+      "resolucionMediaFinal60": 1,
+      "ajustes": 0,
+      "cambiosDireccion": 0,
+      "errorMedioFinal30": 0.0033985756998088047,
+      "errorTemporalMedioFinal30": 0.007304166490163616,
+      "costeSppMedioFinal30": 4.371267361111111,
+      "costeSppMedioTotal": 4.391887297453703,
+      "budgetScaleFinal": 1,
+      "calidadFinal": {
+        "resolutionScale": 1,
+        "foliageDensity": 1,
+        "lodBias": 0,
+        "sppScale": 1
+      },
+      "modeloCoste": {
+        "baseMs": 16.666666666666668,
+        "elasticityResolution": 1.6,
+        "elasticityFoliage": 0.35,
+        "elasticitySpp": 0.25,
+        "elasticityLod": 0.15,
+        "samples": 0,
+        "predictedMs": 0,
+        "lastPredictionError": 0
+      }
+    },
+    "reactivoSinAprendizaje": {
+      "frameMsMedio": 15.469918618467965,
+      "pctFramesSobrePresupuesto": 20.833333333333332,
+      "frameMsMedioFinal60": 13.951072416081322,
+      "pctSobrePresupuestoFinal60": 0,
+      "estabilidadVarianzaEscalaFinal60": 0.0009686302083333318,
+      "estabilidadVarianzaEscalaTotal": 0.008171213541666705,
+      "resolucionMediaFinal60": 0.8488749999999999,
+      "ajustes": 22,
+      "cambiosDireccion": 4,
+      "errorMedioFinal30": 0.003441569617312336,
+      "errorTemporalMedioFinal30": 0.007377705100639643,
+      "costeSppMedioFinal30": 4.328559027777778,
+      "costeSppMedioTotal": 4.272245129243827,
+      "budgetScaleFinal": 1,
+      "calidadFinal": {
+        "resolutionScale": 0.8749999999999993,
+        "foliageDensity": 0.8000000000000007,
+        "lodBias": 0.04499999999999983,
+        "sppScale": 0.9819999999999995
+      },
+      "modeloCoste": {
+        "baseMs": 16.666666666666668,
+        "elasticityResolution": 1.6,
+        "elasticityFoliage": 0.35,
+        "elasticitySpp": 0.25,
+        "elasticityLod": 0.15,
+        "samples": 0,
+        "predictedMs": 0,
+        "lastPredictionError": 0
+      }
+    },
+    "conAprendizaje": {
+      "frameMsMedio": 15.742770547815004,
+      "pctFramesSobrePresupuesto": 24.444444444444443,
+      "frameMsMedioFinal60": 14.176456063802569,
+      "pctSobrePresupuestoFinal60": 0,
+      "estabilidadVarianzaEscalaFinal60": 0.0003687754714441786,
+      "estabilidadVarianzaEscalaTotal": 0.005703170285934568,
+      "resolucionMediaFinal60": 0.8747937713894763,
+      "ajustes": 19,
+      "cambiosDireccion": 4,
+      "errorMedioFinal30": 0.0020378871976579234,
+      "errorTemporalMedioFinal30": 0.004864407620168895,
+      "costeSppMedioFinal30": 6.385300925925927,
+      "costeSppMedioTotal": 6.242871093749999,
+      "budgetScaleFinal": 2,
+      "calidadFinal": {
+        "resolutionScale": 0.8971675218728713,
+        "foliageDensity": 0.7011142450144021,
+        "lodBias": 0.4074787084572894,
+        "sppScale": 0.9300318272138259
+      },
+      "modeloCoste": {
+        "baseMs": 19.837823534284933,
+        "elasticityResolution": 1.5665435256495412,
+        "elasticityFoliage": 0.2208451674668426,
+        "elasticitySpp": 0.20033371125322544,
+        "elasticityLod": 0.09024687471467362,
+        "samples": 360,
+        "predictedMs": 14.63722389832918,
+        "lastPredictionError": 0.04308837216150607
+      }
+    },
+    "comparacion": {
+      "reduccionFramesSobrePresupuestoPct": 68.68327402135232,
+      "lectura": "con gobernador+aprendizaje, los frames sobre el presupuesto de 16.67 ms bajan un 68.7% frente a sin gobernador (78.1% -> 24.4%; reactivo sin aprendizaje: 20.8%), con error final 2.04e-3 (sin gobernador 3.40e-3) y coste spp medio final 6.39 (sin gobernador 4.37)"
+    }
+  },
+  "comparacion": {
+    "mejoraErrorFinalPct": 43.007044318757,
+    "costePresupuestoSppPct": 57.43870887356255,
+    "lectura": "aprender reduce el error final un 43.0% a cambio de un 57.4% más de spp medio"
+  },
+  "nota": "Simulación sintética en CPU con el bundle del motor: mide el lazo plan-observar-aprender, no el rendimiento ni la calidad en GPU o en la tablet."
+}

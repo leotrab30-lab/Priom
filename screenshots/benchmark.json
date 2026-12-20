@@ -1,0 +1,48 @@
+{
+  "nota": "Conteos medidos en Chrome headless SwiftShader (corrección y conteos, no rendimiento real en GPU/tablet). Apex 10: screenshots/verify-webgl2.json y verify-webgpu.json, semilla 8, t=8, medium.",
+  "apex9": {
+    "drawCalls": 141,
+    "triangles": 881651,
+    "trees": 1079,
+    "grass": 1800,
+    "glbPlacements": 50,
+    "canopy": "esfera procedural ~240 tris/árbol"
+  },
+  "apex10": {
+    "drawCalls": 109,
+    "triangles": 499845,
+    "trees": 1079,
+    "species": {
+      "oak": 550,
+      "birch": 276,
+      "pine": 253
+    },
+    "grass": 6000,
+    "glbPlacements": 50,
+    "glbInstancedPlacements": "helecho/hierba/arbusto/rocas instanciados por variante",
+    "canopyNearTris": {
+      "oak": 82,
+      "birch": 70,
+      "pine": 70
+    },
+    "canopyFarTris": 14,
+    "backends": {
+      "webgl2": {
+        "ready": true,
+        "consoleErrors": 0,
+        "screenshot": "demo-webgl2.png 960x540"
+      },
+      "webgpu": {
+        "ready": true,
+        "consoleErrors": 0,
+        "wgslParseErrors": 0,
+        "screenshot": "expiró/en blanco en SwiftShader a 800x450, descartada; ver verify-webgpu.json"
+      }
+    }
+  },
+  "delta": {
+    "drawCalls": "-32 (-22.7%)",
+    "triangles": "-381806 (-43.3%)",
+    "grass": "x3.33"
+  }
+}

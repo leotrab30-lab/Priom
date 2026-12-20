@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2242%22 fill=%22%232c5f2d%22/></svg>">
+<title>PriomGL Apex 10 Trinity — Demostración del motor gráfico</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#0b1020;font-family:system-ui,sans-serif}
+  #canvas{display:block;width:100%;height:100%;touch-action:none}
+  #hud{position:fixed;top:10px;left:10px;background:rgba(8,12,24,.78);color:#e8eefc;
+    padding:10px 14px;border-radius:12px;font-size:12.5px;line-height:1.55;max-width:min(92vw,430px);
+    backdrop-filter:blur(8px);pointer-events:none}
+  #hud b{color:#ffd98a}
+  #bar{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:6px;
+    flex-wrap:wrap;justify-content:center;max-width:96vw}
+  button{background:rgba(14,20,38,.85);color:#e8eefc;border:1px solid rgba(255,255,255,.22);
+    border-radius:999px;padding:7px 13px;font-size:12.5px;cursor:pointer}
+  button.on{background:#2c5f2d;border-color:#7fd07f}
+  button:active{transform:scale(.97)}
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div id="hud">Cargando demostración del motor PriomGL Apex 10 Trinity…</div>
+<div id="bar">
+  <button id="b-cine" class="on">Cinemática</button>
+  <button id="b-caine" class="on">Caine</button>
+  <button id="b-abel" class="on">Abel</button>
+  <button id="b-adan" class="on">Adán</button>
+  <button id="b-backend">Backend: auto</button>
+  <button id="b-quality">Calidad: medium</button>
+  <button id="b-ao" class="on">AO IA</button>
+  <button id="b-bloom" class="on">Bloom</button>
+  <button id="b-godrays" class="on">God rays</button>
+  <button id="b-weather">Clima: despejado</button>
+  <button id="b-hour">Hora: 17.2</button>
+  <button id="b-seed">Otro mundo</button>
+  <button id="b-reset-learn">Reiniciar aprendizaje Trinity</button>
+</div>
+<script type="module">
+import { PriomEngine } from '../dist/priomgl-engine.mjs';
+const q = new URLSearchParams(location.search);
+const seed = parseInt(q.get('seed') || '8', 10);
+const engine = new PriomEngine(document.getElementById('canvas'), {
+  seed,
+  backend: q.get('backend') || 'auto',
+  quality: q.get('quality') || 'medium',
+  cinematic: q.get('cine') !== '0',
+  hour: parseFloat(q.get('hour') || '17.2'),
+  weather: q.get('weather') || 'despejado',
+  targetFps: parseFloat(q.get('fps') || '60'),
+});
+window.__engine = engine;
+window.__demoFrames = 0;
+const hud = document.getElementById('hud');
+engine.onHud = (i) => {
+  const t = i.trinity;
+  const learn = t.learning ?? {};
+  hud.innerHTML =
+    `<b>PriomGL Apex 10 Trinity · demostración del motor</b><br>backend: ${i.backend} · fps: ${i.fps} · escala: ${i.dynamicScale.toFixed(2)} · gobernador Trinity: res ×${(i.governor?.resolutionScale ?? 1).toFixed(2)} follaje ×${(i.governor?.foliageDensity ?? 1).toFixed(2)}<br>` +
+    `drawCalls: ${i.drawCalls} · triángulos: ${i.triangles.toLocaleString('es')} · ` +
+    `instancias: ${i.world?.trees ?? '…'} árboles (roble ${i.world?.species?.oak ?? '…'} · abedul ${i.world?.species?.birch ?? '…'} · pino ${i.world?.species?.pine ?? '…'}) · hierba ${i.world?.grass ?? '…'} · modelos GLB reales: ${i.world?.houses ?? '…'} · materiales PBR: ${i.world?.materialSamples ?? '…'} · luces: ${i.world?.pointLights ?? '…'}<br>` +
+    `<b>Trinity</b> (una entidad, tres núcleos) · mensajes/ciclo: ${t.messagesPerCycle ?? '…'} · error: ${(learn.errorBefore ?? t.meanNoise).toFixed(4)} → ${(learn.errorAfter ?? t.meanNoise).toFixed(4)} · presupuesto aprendido: ×${(t.budgetScale ?? 1).toFixed(2)}<br>` +
+    `núcleo <b>Caine</b> mundo/tiles: ${t.tiles} · spp/tile ${t.tileTargetRange[0].toFixed(1)}–${t.tileTargetRange[1].toFixed(1)} · ${t.ms.caine.toFixed(2)} ms<br>` +
+    `núcleo <b>Abel</b> ruido/píxel: ${t.meanNoise.toFixed(3)} · spp medio: ${t.averageSpp.toFixed(2)} · ${t.ms.abel.toFixed(2)} ms<br>` +
+    `núcleo <b>Adán</b> refuerzo+denoise: ${engine.renderer.aiDenoise ? 'sí' : 'no'} · ${t.ms.adan.toFixed(2)} ms · clima: ${i.weather} · hora: ${i.hour.toFixed(1)}`;
+};
+const toggle = (id, fn) => {
+  const el = document.getElementById(id);
+  el.onclick = () => { el.classList.toggle('on'); fn(el.classList.contains('on')); };
+};
+toggle('b-cine', on => engine.cinematic = on);
+document.getElementById('b-reset-learn').onclick = () => engine.resetTrinityLearning();
+toggle('b-caine', on => engine.trinity.enabled.caine = on);
+toggle('b-abel', on => engine.trinity.enabled.abel = on);
+toggle('b-adan', on => { engine.trinity.enabled.adan = on; engine.renderer.aiDenoise = on; });
+toggle('b-ao', on => engine.renderer.ssaoEnabled = on);
+toggle('b-bloom', on => engine.renderer.bloomEnabled = on);
+toggle('b-godrays', on => engine.renderer.godRaysEnabled = on);
+const backends = ['auto','webgpu','webgl2'];
+let bi = Math.max(0, backends.indexOf(q.get('backend') || 'auto'));
+const bBackend = document.getElementById('b-backend');
+bBackend.textContent = 'Backend: ' + backends[bi];
+bBackend.onclick = () => { q.set('backend', backends[(bi + 1) % backends.length]); location.search = q.toString(); };
+const qualities = ['low','medium','high','ultra'];
+let qi = Math.max(0, qualities.indexOf(q.get('quality') || 'medium'));
+const bQuality = document.getElementById('b-quality');
+bQuality.textContent = 'Calidad: ' + qualities[qi];
+bQuality.onclick = () => { q.set('quality', qualities[(qi + 1) % qualities.length]); location.search = q.toString(); };
+const weathers = ['despejado','nublado','lluvia','niebla','nieve'];
+let wi = Math.max(0, weathers.indexOf(engine.weather));
+document.getElementById('b-weather').onclick = (e) => {
+  wi = (wi + 1) % weathers.length;
+  engine.setWeather(weathers[wi]);
+  e.target.textContent = 'Clima: ' + weathers[wi];
+};
+let hour = engine.hour;
+document.getElementById('b-hour').onclick = (e) => {
+  hour = hour >= 19 ? 7 : hour + 2;
+  engine.setHour(hour);
+  e.target.textContent = 'Hora: ' + hour.toFixed(1);
+};
+document.getElementById('b-seed').onclick = () => {
+  q.set('seed', String(seed + 1));
+  location.search = q.toString();
+};
+const fixedT = q.get('t');
+engine.ready.then(async (ok) => {
+  window.__demoReady = ok;
+  if (fixedT !== null) {
+    // Modo captura: frames deterministas avanzando el tiempo a mano.
+    const steps = parseInt(q.get('frames') || '16', 10);
+    engine.time = parseFloat(fixedT);
+    for (let i = 0; i < steps; i++) {
+      engine.step(1 / 30);
+      window.__demoFrames++;
+      await new Promise(r => setTimeout(r, 30));
+    }
+    engine.onHud?.(engine.hudInfo());
+    window.__demoDone = true;
+  } else {
+    engine.start();
+    const count = () => { window.__demoFrames++; requestAnimationFrame(count); };
+    requestAnimationFrame(count);
+  }
+});
+</script>
+</body>
+</html>

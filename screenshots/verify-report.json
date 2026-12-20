@@ -1,0 +1,261 @@
+{
+  "webgpu": {
+    "state": {
+      "ready": true,
+      "frames": 8,
+      "backend": "webgpu",
+      "failed": false,
+      "failureReason": "",
+      "stats": {
+        "drawCalls": 109,
+        "triangles": 499845,
+        "frameMs": 282.3622548000016,
+        "fps": 3.541549845988814
+      },
+      "hud": "PriomGL Apex 10 Trinity · demostración del motorbackend: webgpu · fps: 15 · escala: 0.88 · gobernador Trinity: res ×0.88 follaje ×0.82drawCalls: 109 · triángulos: 499.845 · instancias: 1079 árboles (roble 550 · abedul 276 · pino 253) · hierba 6000 · modelos GLB reales: 50 · materiales PBR: 8 · luces: 27Trinity (una entidad, tres núcleos) · mensajes/ciclo: 3 · error: 0.0000 → 0.0000 · presupuesto aprendido: ×1.00núcleo Caine mundo/tiles: 48 · spp/tile 4.9–8.0 · 12.60 msnúcleo Abel ruido/píxel: 0.217 · spp medio: 4.50 · 44.70 msnúcleo Adán refuerzo+denoise: sí · 7.20 ms · clima: despejado · hora: 17.2",
+      "diagnostics": {
+        "backend": "webgpu",
+        "ready": true,
+        "failed": false,
+        "failureReason": "",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": ""
+        },
+        "features": [
+          "depth32float-stencil8",
+          "rg11b10ufloat-renderable",
+          "bgra8unorm-storage",
+          "texture-compression-astc",
+          "texture-compression-etc2",
+          "depth-clip-control",
+          "chromium-experimental-subgroups",
+          "texture-compression-bc",
+          "timestamp-query",
+          "clip-distances",
+          "chromium-experimental-timestamp-query-inside-passes",
+          "float32-filterable",
+          "indirect-first-instance",
+          "subgroups"
+        ],
+        "internalResolution": [
+          704,
+          396
+        ],
+        "dynamicScale": 0.88,
+        "gpuCulling": true,
+        "materialReady": true,
+        "msaa": 1,
+        "shadowSize": 1024,
+        "pointLightsMax": 128,
+        "errors": [],
+        "passTimesMs": {},
+        "drawCalls": 109,
+        "triangles": 499845,
+        "fps": 4,
+        "isWebGPU": true,
+        "quality": "medium"
+      },
+      "hudInfo": {
+        "backend": "webgpu",
+        "ready": true,
+        "fps": 15,
+        "drawCalls": 109,
+        "triangles": 499845,
+        "dynamicScale": 0.88,
+        "passTimesMs": {},
+        "world": {
+          "trees": 1079,
+          "rocks": 158,
+          "bushes": 204,
+          "grass": 6000,
+          "houses": 50,
+          "materialSamples": 8,
+          "pointLights": 27,
+          "species": {
+            "oak": 550,
+            "birch": 276,
+            "pine": 253
+          },
+          "glbInstanced": 38
+        },
+        "trinity": {
+          "enabled": {
+            "caine": true,
+            "abel": true,
+            "adan": true
+          },
+          "frames": 1,
+          "budgetScale": 1,
+          "meanNoise": 0.2172071486711502,
+          "averageSpp": 4.5029296875,
+          "tiles": 48,
+          "tileTargetRange": [
+            4.9248249978882965,
+            8.03688927735983
+          ],
+          "ms": {
+            "caine": 12.60000000000582,
+            "abel": 44.69999999999709,
+            "adan": 7.19999999999709
+          },
+          "abelUsedWasm": true,
+          "cycle": 1,
+          "cores": {
+            "caine": {
+              "enabled": true,
+              "role": "mundo, tiles, presupuesto y LOD",
+              "domain": "presupuesto y LOD por tile",
+              "priorityRange": [
+                0.49248249978883024,
+                0.8036889277359839
+              ]
+            },
+            "abel": {
+              "enabled": true,
+              "role": "ruido y demanda por píxel (WASM)",
+              "domain": "demanda y ruido por píxel",
+              "usedWasm": true,
+              "meanDemand": 0.2172071486711502
+            },
+            "adan": {
+              "enabled": true,
+              "role": "refuerzo de muestras y denoise",
+              "domain": "refuerzo y error residual",
+              "reinforced": 0,
+              "residualError": 0,
+              "coverage": 1
+            }
+          },
+          "messagesPerCycle": 3,
+          "totalMessages": 4,
+          "lastMessages": {
+            "caine.budget": {
+              "type": "caine.budget",
+              "from": "caine",
+              "cycle": 1,
+              "totalBudget": 27621,
+              "meanTargetSpp": 4.999999999999995,
+              "budgetScale": 1,
+              "sppScale": 1,
+              "effectiveBudgetScale": 1,
+              "degraded": false,
+              "source": "caine"
+            },
+            "abel.demand": {
+              "type": "abel.demand",
+              "from": "abel",
+              "cycle": 1,
+              "meanNoise": 0.2172071486711502,
+              "totalDemand": 23521,
+              "degraded": false,
+              "source": "abel"
+            },
+            "adan.residual": {
+              "type": "adan.residual",
+              "from": "adan",
+              "cycle": 1,
+              "residualError": 0,
+              "coverage": 1,
+              "reinforced": 0,
+              "degraded": false,
+              "source": "adan"
+            },
+            "trinity.governor": {
+              "type": "trinity.governor",
+              "from": "trinity",
+              "cycle": 1,
+              "resolutionScale": 0.88,
+              "foliageDensity": 0.8200000000000001,
+              "lodBias": 0.375,
+              "sppScale": 0.85,
+              "frameMsEma": 84.67866592270055,
+              "targetMs": 16.666666666666668,
+              "targetFps": 60,
+              "overloaded": true,
+              "adjusted": true
+            }
+          },
+          "arbitration": {
+            "totalBudget": 27621,
+            "allocated": 23067,
+            "abelAllocated": 21282,
+            "reinforced": 0,
+            "refill": 1785,
+            "remanente": 4554
+          },
+          "learning": {
+            "enabled": true,
+            "observations": 0,
+            "budgetScale": 1,
+            "learnedBudgetScale": 1,
+            "errorBefore": 0,
+            "errorAfter": 0,
+            "errorEma": 0,
+            "temporalError": 0,
+            "temporalEma": 0,
+            "residualError": 0,
+            "residualEma": 0,
+            "motionEstimate": 0,
+            "effectiveError": 0,
+            "tileBiasRange": [
+              0,
+              0
+            ],
+            "adanBiasOffset": 0,
+            "biasAcceptedLast": false
+          },
+          "governor": {
+            "resolutionScale": 0.88,
+            "foliageDensity": 0.8200000000000001,
+            "lodBias": 0.375,
+            "sppScale": 0.85,
+            "effectiveBudgetScale": 0.85,
+            "frameMsEma": 84.67866592270055,
+            "targetFps": 60,
+            "targetMs": 16.666666666666668,
+            "overloaded": true,
+            "frames": 1,
+            "adjustments": 1,
+            "cooldownFrames": 5,
+            "costModel": {
+              "baseMs": 19.363904045471383,
+              "elasticityResolution": 1.6,
+              "elasticityFoliage": 0.35,
+              "elasticitySpp": 0.25,
+              "elasticityLod": 0.15,
+              "samples": 1,
+              "predictedMs": 16.666666666666668,
+              "lastPredictionError": 1.5
+            }
+          },
+          "errorBefore": 0,
+          "errorAfter": 0,
+          "temporalError": 0,
+          "temporalEma": 0,
+          "learnedBudgetScale": 1
+        },
+        "governor": {
+          "resolutionScale": 0.88,
+          "foliageDensity": 0.8200000000000001,
+          "lodBias": 0.375,
+          "sppScale": 0.85,
+          "frameMsEma": 84.67866592270055,
+          "targetMs": 16.666666666666668,
+          "targetFps": 60,
+          "overloaded": true,
+          "adjusted": true
+        },
+        "weather": "despejado",
+        "hour": 17.2,
+        "cinematic": true
+      }
+    },
+    "pixelStats": null,
+    "consoleErrors": [],
+    "screenshot": null,
+    "screenshotError": "captura en blanco descartada stdDev=0"
+  }
+}

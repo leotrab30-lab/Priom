@@ -1,0 +1,30 @@
+{
+  "name": "priomgl-apex10-trinity",
+  "version": "10.0.0",
+  "description": "PriomGL Apex 10 Trinity: motor gráfico web con copas de tarjetas alfa por especie, HDRI CC0 con IBL, gobernador de calidad Trinity y assets reales CC0, sobre WebGPU/WebGL2",
+  "type": "module",
+  "main": "dist/priomgl-engine.mjs",
+  "module": "dist/priomgl-engine.mjs",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/priomgl-engine.mjs"
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/*.test.mjs\"",
+    "verify": "node scripts/verify.mjs",
+    "train": "node scripts/train-ai.mjs",
+    "learn": "node scripts/trinity-learning.mjs",
+    "benchmark": "node scripts/benchmark.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "pngjs": "^7.0.0",
+    "puppeteer": "^23.0.0",
+    "typescript": "^5.6.0"
+  }
+}

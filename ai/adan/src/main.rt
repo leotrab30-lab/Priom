@@ -1,0 +1,325 @@
+// Adán: muestreo adaptativo guiado por una red neuronal + denoise.
+//
+// Idea: se renderiza una vista previa barata (2 muestras por pixel). Un MLP
+// diminuto (3 entradas -> 6 neuronas ReLU -> 1 salida) mira cada pixel y su
+// vecindario 3x3 y predice cuanto ruido va a tener. Los pixeles ruidosos
+// reciben mas muestras (hasta 14 extra) y los limpios casi ninguna. Al final
+// un filtro 3x3 que respeta bordes limpia lo que queda.
+//
+// Los pesos del MLP se entrenaron fuera de linea (ver tools/train.py).
+// Dialecto Rust: Rattle prueba que el programa es seguro (sin comportamiento
+// indefinido), pero NO prueba que el render sea correcto ni que la red acierte.
+
+#![dialect(Rust)]
+
+const W: usize = 64;
+const H: usize = 40;
+const PRE: usize = 2;
+const MAX_EXTRA: f64 = 14.0;
+const MODULUS: u64 = 2147483648;
+
+// Red neuronal: pesos entrenados (3 -> 6 -> 1).
+const W1: [f64; 18] = [
+    -0.368314, 0.000510, 2.998354,
+    0.125217, 0.277963, 0.131634,
+    0.786076, -0.466685, -5.738841,
+    -0.761851, -0.472841, -0.106424,
+    -0.370898, -0.213780, -2.854127,
+    -0.415475, -0.428873, -0.190905,
+];
+const B1: [f64; 6] = [0.005558, 0.030873, 0.572262, -0.061383, 0.299628, -0.058806];
+const W2: [f64; 6] = [0.901814, 0.486297, 0.608427, 0.545317, -0.815370, 0.032127];
+const B2: f64 = -0.134393;
+
+// Escena: tres esferas (x, y, z, radio), suelo en y = -1, luz esferica suave.
+const SPHERES: [[f64; 4]; 3] = [
+    [-1.2, 0.0, -4.0, 1.0],
+    [1.3, -0.2, -5.0, 1.2],
+    [0.0, -0.6, -3.0, 0.4],
+];
+const LIGHT: [f64; 3] = [3.0, 4.0, -1.0];
+
+// Generador pseudoaleatorio congruencial. El estado siempre es menor que
+// 2^31, asi que la multiplicacion nunca desborda un u64.
+struct Rng {
+    state: u64,
+}
+
+impl Rng {
+    fn new(seed: u64) -> Rng {
+        let mut rng = Rng { state: seed % MODULUS };
+        for _ in 0..8 {
+            rng.next();
+        }
+        rng
+    }
+
+    fn next(&mut self) -> f64 {
+        self.state = (self.state * 1103515245 + 12345) % MODULUS;
+        self.state as f64 / 2147483648.0
+    }
+}
+
+// Devuelve la distancia al impacto, o -1.0 si el rayo no toca la esfera.
+fn hit_sphere(o: [f64; 3], d: [f64; 3], c: [f64; 4]) -> f64 {
+    let ocx = o[0] - c[0];
+    let ocy = o[1] - c[1];
+    let ocz = o[2] - c[2];
+    let b = ocx * d[0] + ocy * d[1] + ocz * d[2];
+    let cc = ocx * ocx + ocy * ocy + ocz * ocz - c[3] * c[3];
+    let disc = b * b - cc;
+    if disc < 0.0 {
+        return -1.0;
+    }
+    let t = -b - disc.sqrt();
+    if t > 0.0001 {
+        t
+    } else {
+        -1.0
+    }
+}
+
+// Brillo (luminancia) de un rayo que sale de la camara por (u, v).
+fn shade(u: f64, v: f64, rng: &mut Rng) -> f64 {
+    let n = (u * u + v * v + 1.0).sqrt();
+    let d = [u / n, v / n, -1.0 / n];
+    let o = [0.0, 0.0, 0.0];
+
+    let mut best = 1e30;
+    let mut kind: i32 = -1;
+    for i in 0..3 {
+        let t = hit_sphere(o, d, SPHERES[i]);
+        if t > 0.0 && t < best {
+            best = t;
+            kind = i as i32;
+        }
+    }
+    if d[1] < -0.000001 {
+        let t = -1.0 / d[1];
+        if t < best {
+            best = t;
+            kind = 3;
+        }
+    }
+    if kind < 0 {
+        return 0.5 + 0.3 * v;
+    }
+
+    let p = [d[0] * best, d[1] * best, d[2] * best];
+    let mut normal = [0.0, 1.0, 0.0];
+    let mut albedo = 0.6;
+    if kind < 3 {
+        let c = SPHERES[kind as usize];
+        normal = [(p[0] - c[0]) / c[3], (p[1] - c[1]) / c[3], (p[2] - c[2]) / c[3]];
+        albedo = 0.9;
+    }
+
+    // Punto aleatorio sobre la luz: de aqui sale la sombra suave (y el ruido).
+    let lx = LIGHT[0] + (rng.next() - 0.5) * 2.0;
+    let ly = LIGHT[1] + (rng.next() - 0.5) * 2.0;
+    let lz = LIGHT[2] + (rng.next() - 0.5) * 2.0;
+    let mut l = [lx - p[0], ly - p[1], lz - p[2]];
+    let dist = (l[0] * l[0] + l[1] * l[1] + l[2] * l[2]).sqrt();
+    l = [l[0] / dist, l[1] / dist, l[2] / dist];
+
+    let so = [
+        p[0] + normal[0] * 0.001,
+        p[1] + normal[1] * 0.001,
+        p[2] + normal[2] * 0.001,
+    ];
+    let mut shadowed = false;
+    for i in 0..3 {
+        let t = hit_sphere(so, l, SPHERES[i]);
+        if t > 0.0 && t < dist {
+            shadowed = true;
+        }
+    }
+    let ndl = (normal[0] * l[0] + normal[1] * l[1] + normal[2] * l[2]).max(0.0);
+    if shadowed {
+        0.1
+    } else {
+        0.1 + 0.9 * ndl * albedo
+    }
+}
+
+// Una muestra del pixel (x, y), con jitter dentro del pixel (antialiasing).
+fn sample_pixel(x: usize, y: usize, rng: &mut Rng) -> f64 {
+    let wf = W as f64;
+    let hf = H as f64;
+    let u = ((x as f64 + rng.next()) / wf * 2.0 - 1.0) * (wf / hf) * 0.6;
+    let v = (1.0 - (y as f64 + rng.next()) / hf * 2.0) * 0.6;
+    shade(u, v, rng)
+}
+
+fn pixel_seed(x: usize, y: usize, base: u64) -> u64 {
+    base + (y * W + x * 7919 + y * 104729) as u64
+}
+
+// Render uniforme: las mismas muestras en todos los pixeles.
+fn render_uniform(spp: usize, base: u64) -> Vec<f64> {
+    let mut img = vec![0.0; W * H];
+    for y in 0..H {
+        for x in 0..W {
+            let mut rng = Rng::new(pixel_seed(x, y, base));
+            let mut sum = 0.0;
+            for _ in 0..spp {
+                sum += sample_pixel(x, y, &mut rng);
+            }
+            img[y * W + x] = sum / spp as f64;
+        }
+    }
+    img
+}
+
+fn at(img: &Vec<f64>, x: i32, y: i32) -> f64 {
+    let xx = x.max(0).min(W as i32 - 1);
+    let yy = y.max(0).min(H as i32 - 1);
+    img[yy as usize * W + xx as usize]
+}
+
+// Caracteristicas para la red: contraste local, brillo medio y cuanto se
+// aleja el pixel de su vecindario.
+fn features(pre: &Vec<f64>, x: usize, y: usize) -> [f64; 3] {
+    let mut lo = 1e30;
+    let mut hi = -1e30;
+    let mut sum = 0.0;
+    for dy in -1..2 {
+        for dx in -1..2 {
+            let q = at(pre, x as i32 + dx, y as i32 + dy);
+            lo = f64::min(lo, q);
+            hi = f64::max(hi, q);
+            sum += q;
+        }
+    }
+    let mean = sum / 9.0;
+    [hi - lo, mean, (pre[y * W + x] - mean).abs()]
+}
+
+// La red neuronal: 3 -> 6 (ReLU) -> 1.
+fn predict(f: [f64; 3]) -> f64 {
+    let mut out = B2;
+    for h in 0..6 {
+        let mut a = B1[h];
+        for k in 0..3 {
+            a += W1[h * 3 + k] * f[k];
+        }
+        if a > 0.0 {
+            out += W2[h] * a;
+        }
+    }
+    out
+}
+
+// Filtro 3x3 que respeta bordes: los vecinos muy distintos pesan poco.
+fn denoise(img: &Vec<f64>) -> Vec<f64> {
+    let mut out = vec![0.0; W * H];
+    for y in 0..H {
+        for x in 0..W {
+            let c = img[y * W + x];
+            let mut sw = 0.0;
+            let mut s = 0.0;
+            for dy in -1..2 {
+                for dx in -1..2 {
+                    let q = at(img, x as i32 + dx, y as i32 + dy);
+                    let dd = (q - c) / 0.12;
+                    let base = if dx == 0 && dy == 0 { 2.0 } else { 1.0 };
+                    let wt = base / (1.0 + dd * dd);
+                    sw += wt;
+                    s += wt * q;
+                }
+            }
+            out[y * W + x] = s / sw;
+        }
+    }
+    out
+}
+
+fn mse(a: &Vec<f64>, b: &Vec<f64>) -> f64 {
+    let mut sum = 0.0;
+    for i in 0..W * H {
+        let e = a[i] - b[i];
+        sum += e * e;
+    }
+    sum / (W * H) as f64
+}
+
+fn show(title: &str, img: &Vec<f64>) {
+    let ramp = [' ', '.', ':', '-', '=', '+', '*', '#', '%', '@'];
+    println!("{title}");
+    for y in 0..H {
+        let mut line = String::new();
+        for x in 0..W {
+            let v = img[y * W + x].max(0.0).min(1.0);
+            let idx = ((v * 9.0) as usize).min(9);
+            line.push(ramp[idx]);
+        }
+        println!("{line}");
+    }
+}
+
+fn show_budget(extra: &Vec<usize>) {
+    println!("Muestras extra por pixel (. = 0, 1-9, + = 10 o mas)");
+    for y in 0..H {
+        let mut line = String::new();
+        for x in 0..W {
+            let e = extra[y * W + x];
+            if e == 0 {
+                line.push('.');
+            } else if e < 10 {
+                line.push((b'0' + e as u8) as char);
+            } else {
+                line.push('+');
+            }
+        }
+        println!("{line}");
+    }
+}
+
+fn main() {
+    // 1. Vista previa barata.
+    let pre = render_uniform(PRE, 100);
+
+    // 2. La red decide cuantas muestras extra recibe cada pixel.
+    let mut extra: Vec<usize> = vec![0; W * H];
+    let mut extra_total = 0;
+    for y in 0..H {
+        for x in 0..W {
+            let out = predict(features(&pre, x, y));
+            let e = (out.max(0.0).min(1.0) * MAX_EXTRA).round() as usize;
+            extra[y * W + x] = e;
+            extra_total += e;
+        }
+    }
+
+    // 3. Se renderizan esas muestras y se combinan con la vista previa.
+    let mut adaptive = vec![0.0; W * H];
+    for y in 0..H {
+        for x in 0..W {
+            let e = extra[y * W + x];
+            let mut rng = Rng::new(pixel_seed(x, y, 777));
+            let mut sum = 0.0;
+            for _ in 0..e {
+                sum += sample_pixel(x, y, &mut rng);
+            }
+            adaptive[y * W + x] = (pre[y * W + x] * PRE as f64 + sum) / (PRE + e) as f64;
+        }
+    }
+    let cleaned = denoise(&adaptive);
+
+    // 4. Comparacion justa: render uniforme con el mismo presupuesto medio.
+    let total = extra_total + PRE * W * H;
+    let avg = total as f64 / (W * H) as f64;
+    let uniform_spp = (avg.round() as usize).max(1);
+    let uniform = render_uniform(uniform_spp, 4242);
+    let reference = render_uniform(128, 9999);
+
+    show("Uniforme", &uniform);
+    show_budget(&extra);
+    show("Adaptativo + denoise", &cleaned);
+
+    println!("Muestras por pixel (media): {avg:.2}  (uniforme: {uniform_spp})");
+    println!("Error cuadratico medio contra la referencia de 128 spp:");
+    println!("  uniforme            {:.6}", mse(&uniform, &reference));
+    println!("  adaptativo          {:.6}", mse(&adaptive, &reference));
+    println!("  adaptativo+denoise  {:.6}", mse(&cleaned, &reference));
+}

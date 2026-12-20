@@ -1,0 +1,9 @@
+# Plantilla basada en el ejemplo oficial rattle/tests/outside (Apache 2.0).
+# Ajusta la ruta de abajo para que apunte a la carpeta rattle/ del
+# repositorio anthropics/rattle que clonaste.
+
+bazel_dep(name = "rattle")
+local_path_override(
+    module_name = "rattle",
+    path = "../rattle",  # <-- cambia esta ruta por la de tu clon
+)
